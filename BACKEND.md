@@ -1,4 +1,4 @@
-﻿# Documentation du backend - Hotel Management
+# Documentation du backend - Hotel Management
 
 ## Technologies
 - Flutter et Dart
@@ -52,7 +52,7 @@
 
 ## Intégration
 Cette branche contient les modèles et les services du backend.
-Les écrans et le point d'entrée Flutter restent à intégrer.
+Les écrans de test sont inclus. Voir README.md.
 Configurer Firebase et récupérer les variables auprès du responsable.
 Utiliser .env.example comme modèle pour créer .env.
 Ne jamais publier les clés API.
