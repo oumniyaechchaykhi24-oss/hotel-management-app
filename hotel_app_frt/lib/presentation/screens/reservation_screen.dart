@@ -5,6 +5,7 @@ import 'package:table_calendar/table_calendar.dart';
 import '../../domain/models/chambre.dart';
 import '../../data/session.dart';
 import '../../domain/models/reservation_client.dart';
+import '../widgets/photo_box.dart';
 
 class ReservationScreen extends StatefulWidget {
   final Chambre chambre;
@@ -101,6 +102,46 @@ class _ReservationScreenState extends State<ReservationScreen> {
                 });
               },
               onPageChanged: (focused) => _focusedDay = focused,
+              calendarStyle: const CalendarStyle(
+  defaultTextStyle: TextStyle(color: Color(0xFFF5EFE6)),
+  weekendTextStyle: TextStyle(color: Color(0xFFE9CD6B)),
+  outsideTextStyle: TextStyle(color: Color(0xFF6B6359)),
+  disabledTextStyle: TextStyle(color: Color(0xFF6B6359)),
+  todayDecoration: BoxDecoration(
+    color: Color(0x55D4AF37),
+    shape: BoxShape.circle,
+  ),
+  todayTextStyle: TextStyle(color: Colors.white),
+  rangeStartDecoration: BoxDecoration(
+    color: Color(0xFFD4AF37),
+    shape: BoxShape.circle,
+  ),
+  rangeEndDecoration: BoxDecoration(
+    color: Color(0xFFD4AF37),
+    shape: BoxShape.circle,
+  ),
+  rangeStartTextStyle:
+      TextStyle(color: Color(0xFF3B2A06), fontWeight: FontWeight.bold),
+  rangeEndTextStyle:
+      TextStyle(color: Color(0xFF3B2A06), fontWeight: FontWeight.bold),
+  rangeHighlightColor: Color(0x33D4AF37),
+  withinRangeTextStyle: TextStyle(color: Color(0xFFF5EFE6)),
+),
+headerStyle: const HeaderStyle(
+  formatButtonVisible: false,
+  titleCentered: true,
+  titleTextStyle: TextStyle(
+    color: Color(0xFFF5EFE6),
+    fontSize: 17,
+    fontWeight: FontWeight.w600,
+  ),
+  leftChevronIcon: Icon(Icons.chevron_left, color: Color(0xFFD4AF37)),
+  rightChevronIcon: Icon(Icons.chevron_right, color: Color(0xFFD4AF37)),
+),
+daysOfWeekStyle: const DaysOfWeekStyle(
+  weekdayStyle: TextStyle(color: Color(0xFFB8AFA3)),
+  weekendStyle: TextStyle(color: Color(0xFFB8AFA3)),
+),
             ),
             const SizedBox(height: 16),
 

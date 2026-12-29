@@ -1,9 +1,10 @@
-import '../widgets/photo_box.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import '../../data/chambres_data.dart';
 import '../../domain/models/chambre.dart';
+import '../theme/app_theme.dart';
 import '../widgets/menu_profil.dart';
+import '../widgets/photo_box.dart';
 
 class ChambresVidesScreen extends StatelessWidget {
   const ChambresVidesScreen({super.key});
@@ -14,9 +15,9 @@ class ChambresVidesScreen extends StatelessWidget {
 
     return Scaffold(
       appBar: AppBar(
-       title: const Text('Chambres disponibles'),
-       actions: const [MenuProfil()],     // ➕ le menu ⋯ en haut à droite
-),
+        title: const Text('Nos chambres'),
+        actions: const [MenuProfil()],
+      ),
       body: ListView.builder(
         padding: const EdgeInsets.all(8),
         itemCount: libres.length,
@@ -34,20 +35,12 @@ class ChambreCard extends StatelessWidget {
   Widget build(BuildContext context) {
     return Card(
       margin: const EdgeInsets.all(8),
-      elevation: 4,
       child: Padding(
         padding: const EdgeInsets.all(12),
         child: Row(
           children: [
-            // Image à gauche
-            PhotoBox(
-            path: chambre.image,
-            width: 100,
-            height: 100,
-            ),
+            PhotoBox(path: chambre.image, width: 100, height: 100),
             const SizedBox(width: 16),
-
-            // Infos à droite
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -62,7 +55,7 @@ class ChambreCard extends StatelessWidget {
                   Text(
                     '${chambre.prixNuit.toStringAsFixed(0)} MAD / nuit',
                     style: const TextStyle(
-                      color: Colors.green,
+                      color: AppTheme.or,
                       fontWeight: FontWeight.w600,
                     ),
                   ),
@@ -79,7 +72,6 @@ class ChambreCard extends StatelessWidget {
                             context.push('/reservation/${chambre.id}'),
                         child: const Text('Réserver'),
                       ),
-                      //  bouton avis
                       OutlinedButton(
                         onPressed: () => context.push('/avis/${chambre.id}'),
                         child: const Text('Avis'),
