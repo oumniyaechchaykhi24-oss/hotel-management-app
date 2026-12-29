@@ -1,11 +1,11 @@
 {
-    "name": "hotel_app",
-    "short_name": "hotel_app",
+    "name": "Hotel Elbahia",
+    "short_name": "Hotel Elbahia",
     "start_url": ".",
     "display": "standalone",
-    "background_color": "#0175C2",
-    "theme_color": "#0175C2",
-    "description": "A new Flutter project.",
+    "background_color": "#00695C",
+    "theme_color": "#00695C",
+    "description": "Réservation de chambres à Hotel Elbahia",
     "orientation": "portrait-primary",
     "prefer_related_applications": false,
     "icons": [

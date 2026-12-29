@@ -1,5 +1,6 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:go_router/go_router.dart';
+
 import '../widgets/photo_box.dart';
 
 class AccueilScreen extends StatelessWidget {
@@ -15,9 +16,10 @@ class AccueilScreen extends StatelessWidget {
         children: [
           // 1. Photo de l'hôtel
           const PhotoBox(
-            path: 'assets/images/hotel.jpg',
+            path: String.fromEnvironment('HOTEL_IMAGE_URL'),
+            asset: 'assets/images/hotel.jpg',
             radius: 0,
-            label: "Photo de l'hôtel à ajouter",
+            label: "Hotel Elbahia",
           ),
 
           // 2. Dégradé : photo lumineuse en haut, sombre en bas
@@ -51,106 +53,120 @@ class AccueilScreen extends StatelessWidget {
                     child: child,
                   ),
                 ),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    const Spacer(),
+                child: Align(
+                  alignment: Alignment.bottomLeft,
+                  child: SingleChildScrollView(
+                    clipBehavior: Clip.none,
+                    child: ConstrainedBox(
+                      constraints: const BoxConstraints(maxWidth: 520),
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          // Petit titre doré
+                          const Text(
+                            'BIENVENUE À',
+                            style: TextStyle(
+                              color: _or,
+                              fontSize: 14,
+                              fontWeight: FontWeight.w600,
+                              letterSpacing: 4,
+                            ),
+                          ),
+                          const SizedBox(height: 8),
 
-                    // Petit titre doré
-                    const Text(
-                      'BIENVENUE À',
-                      style: TextStyle(
-                        color: _or,
-                        fontSize: 14,
-                        fontWeight: FontWeight.w600,
-                        letterSpacing: 4,
+                          // Nom de l'hôtel
+                          const Text(
+                            'Hotel Elbahia',
+                            style: TextStyle(
+                              color: Colors.white,
+                              fontSize: 44,
+                              fontWeight: FontWeight.bold,
+                              fontFamily: 'serif',
+                              height: 1.1,
+                            ),
+                          ),
+                          const SizedBox(height: 16),
+
+                          // Trait doré
+                          Container(width: 60, height: 3, color: _or),
+                          const SizedBox(height: 16),
+
+                          // Accroche
+                          const Text(
+                            "Votre séjour d'exception commence ici.\n"
+                            'Réservez votre chambre en quelques clics.',
+                            style: TextStyle(
+                              color: Colors.white70,
+                              fontSize: 16,
+                              height: 1.5,
+                            ),
+                          ),
+                          const SizedBox(height: 32),
+
+                          // Bouton
+                          SizedBox(
+                            width: double.infinity,
+                            height: 56,
+                            child: DecoratedBox(
+                              decoration: BoxDecoration(
+                                gradient: const LinearGradient(
+                                  begin: Alignment.topLeft,
+                                  end: Alignment.bottomRight,
+                                  colors: [
+                                    Color(0xFFF9E79F), // reflet clair
+                                    Color(0xFFD4AF37), // or
+                                    Color(0xFFB8860B), // or foncé
+                                    Color(0xFFE9CD6B), // reflet
+                                  ],
+                                  stops: [0.0, 0.35, 0.7, 1.0],
+                                ),
+                                borderRadius: BorderRadius.circular(30),
+                                boxShadow: const [
+                                  BoxShadow(
+                                    color: Color(0x88D4AF37), // halo doré
+                                    blurRadius: 18,
+                                    offset: Offset(0, 6),
+                                  ),
+                                ],
+                              ),
+                              child: Material(
+                                color: Colors.transparent,
+                                child: InkWell(
+                                  borderRadius: BorderRadius.circular(30),
+                                  onTap: () => context.go('/chambres'),
+                                  child: const Center(
+                                    child: FittedBox(
+                                      fit: BoxFit.scaleDown,
+                                      child: Row(
+                                        mainAxisSize: MainAxisSize.min,
+                                        children: [
+                                          Text(
+                                            'Voir les chambres',
+                                            style: TextStyle(
+                                              fontSize: 18,
+                                              fontWeight: FontWeight.w700,
+                                              letterSpacing: 0.5,
+                                              color: Color(0xFF3B2A06),
+                                            ),
+                                          ),
+                                          SizedBox(width: 10),
+                                          Icon(
+                                            Icons.arrow_forward,
+                                            color: Color(0xFF3B2A06),
+                                          ),
+                                        ],
+                                      ),
+                                    ),
+                                  ),
+                                ),
+                              ),
+                            ),
+                          ),
+                        ],
                       ),
                     ),
-                    const SizedBox(height: 8),
-
-                    // Nom de l'hôtel
-                    const Text(
-                      'Hotel Elbahia',
-                      style: TextStyle(
-                        color: Colors.white,
-                        fontSize: 44,
-                        fontWeight: FontWeight.bold,
-                        fontFamily: 'serif',
-                        height: 1.1,
-                      ),
-                    ),
-                    const SizedBox(height: 16),
-
-                    // Trait doré
-                    Container(width: 60, height: 3, color: _or),
-                    const SizedBox(height: 16),
-
-                    // Accroche
-                    const Text(
-                      "Votre séjour d'exception commence ici.\n"
-                      'Réservez votre chambre en quelques clics.',
-                      style: TextStyle(
-                        color: Colors.white70,
-                        fontSize: 16,
-                        height: 1.5,
-                      ),
-                    ),
-                    const SizedBox(height: 32),
-
-                    // Bouton
-                    SizedBox(
-  width: double.infinity,
-  height: 56,
-  child: DecoratedBox(
-    decoration: BoxDecoration(
-      gradient: const LinearGradient(
-        begin: Alignment.topLeft,
-        end: Alignment.bottomRight,
-        colors: [
-          Color(0xFFF9E79F), // reflet clair
-          Color(0xFFD4AF37), // or
-          Color(0xFFB8860B), // or foncé
-          Color(0xFFE9CD6B), // reflet
-        ],
-        stops: [0.0, 0.35, 0.7, 1.0],
-      ),
-      borderRadius: BorderRadius.circular(30),
-      boxShadow: const [
-        BoxShadow(
-          color: Color(0x88D4AF37), // halo doré
-          blurRadius: 18,
-          offset: Offset(0, 6),
-        ),
-      ],
-    ),
-      child: Material(
-      color: Colors.transparent,
-      child: InkWell(
-        borderRadius: BorderRadius.circular(30),
-        onTap: () => context.push('/chambres'),
-        child: const Center(
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Text(
-                'Voir les chambres',
-                style: TextStyle(
-                  fontSize: 18,
-                  fontWeight: FontWeight.w700,
-                  letterSpacing: 0.5,
-                  color: Color(0xFF3B2A06),
-                ),
-              ),
-              SizedBox(width: 10),
-              Icon(Icons.arrow_forward, color: Color(0xFF3B2A06)),
-            ],
-          ),
-        ),
-      ),
-    ),
-  ),
                   ),
-                  ],
                 ),
               ),
             ),

@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 class AppTheme {
   AppTheme._();
@@ -14,16 +14,16 @@ class AppTheme {
   static const Color surOr = Color(0xFF3B2A06); // texte posé sur de l'or
 
   static ThemeData get dark {
-    final scheme = ColorScheme.dark(
+    const scheme = ColorScheme.dark(
       primary: or,
       onPrimary: surOr,
       secondary: orClair,
       onSecondary: surOr,
       surface: carte,
       onSurface: texte,
-      primaryContainer: const Color(0xFF3A2F1A),
+      primaryContainer: Color(0xFF3A2F1A),
       onPrimaryContainer: or,
-      error: const Color(0xFFEF5350),
+      error: Color(0xFFEF5350),
     );
 
     return ThemeData(
@@ -31,11 +31,12 @@ class AppTheme {
       brightness: Brightness.dark,
       colorScheme: scheme,
       scaffoldBackgroundColor: fond,
+      cardTheme: const CardThemeData(color: carte, elevation: 0),
       iconTheme: const IconThemeData(color: or),
       dividerTheme: const DividerThemeData(color: contour),
 
       // Barre du haut
-      appBarTheme: const AppBarTheme(
+      appBarTheme: const AppBarThemeData(
         backgroundColor: fond,
         foregroundColor: texte,
         elevation: 0,
@@ -81,7 +82,7 @@ class AppTheme {
       ),
 
       // Champs de texte
-      inputDecorationTheme: InputDecorationTheme(
+      inputDecorationTheme: InputDecorationThemeData(
         filled: true,
         fillColor: carte,
         labelStyle: const TextStyle(color: texteDoux),

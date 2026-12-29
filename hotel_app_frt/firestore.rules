@@ -1,0 +1,214 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    match /users/{userId} {
+
+      allow get: if request.auth != null
+        && request.auth.uid == userId;
+
+      allow create: if request.auth != null
+        && request.auth.uid == userId
+        && request.resource.data.uid == userId
+        && request.resource.data.email == request.auth.token.email
+        && request.resource.data.keys().hasOnly(
+        ['uid', 'nom', 'prenom', 'email', 'telephone']
+      )
+        && request.resource.data.nom is string
+        && request.resource.data.prenom is string
+        && request.resource.data.telephone is string;
+
+      allow update: if request.auth != null
+        && request.auth.uid == userId
+        && request.resource.data.diff(resource.data)
+        .affectedKeys()
+        .hasOnly(['nom', 'prenom', 'telephone'])
+        && request.resource.data.nom is string
+        && request.resource.data.prenom is string
+        && request.resource.data.telephone is string;
+    }
+    // Gestion des chambres
+    match /rooms/{roomId} {
+
+      allow read: if request.auth != null
+        && resource.data.active == true;
+
+      allow write: if false;
+    }
+
+    // Un avis par compte et par chambre active, sans accès au profil privé.
+    match /rooms/{roomId}/avis/{userId} {
+      function chambreActive() {
+        return get(/databases/$(database)/documents/rooms/$(roomId)).data.active == true;
+      }
+      function avisValide(a) {
+        return a.keys().hasOnly(['auteur', 'note', 'commentaire', 'creeLe'])
+          && a.auteur is string && a.auteur.size() > 0 && a.auteur.size() <= 60
+          && a.note is int && a.note >= 1 && a.note <= 5
+          && a.commentaire is string && a.commentaire.size() <= 1000
+          && a.creeLe == request.time;
+      }
+      allow read: if request.auth != null && chambreActive();
+      allow create: if request.auth != null && request.auth.uid == userId
+        && chambreActive() && avisValide(request.resource.data);
+      allow update, delete: if false;
+    }
+
+    // Convertir une date en identifiant de nuit
+    function dateId(d) {
+      return string(d.year()) + '-'
+      + (d.month() < 10 ? '0' : '') + string(d.month())
+      + '-' + (d.day() < 10 ? '0' : '') + string(d.day());
+    }
+
+    // Vérifier une nuit de la réservation
+    function nuitValide(r, id, i) {
+      let d = r.dateArrivee + duration.value(i, 'd');
+      let jour = dateId(d);
+
+      return d >= r.dateDepart ||
+        getAfter(
+        /databases/$(database)/documents/rooms/$(r.roomId)/nuits/$(jour)
+      ).data.reservationId == id;
+    }
+
+    // Vérifier les informations de réservation
+    function reservationValide(r, id) {
+      let chambre = get(
+        /databases/$(database)/documents/rooms/$(r.roomId)
+      ).data;
+
+      let nuits = (r.dateDepart.toMillis()
+      - r.dateArrivee.toMillis()) / 86400000;
+
+      return r.keys().hasOnly([
+      'userId', 'roomId', 'dateArrivee',
+      'dateDepart', 'prixTotal', 'statut', 'personnes'
+      ])
+        && r.userId == request.auth.uid
+        && r.roomId is string
+        && chambre.active == true
+        && (!('personnes' in r) ||
+      (r.personnes is int && r.personnes >= 1 &&
+      r.personnes <= chambre.capacite))
+        && r.statut == 'confirmee'
+        && r.dateArrivee is timestamp
+        && r.dateDepart is timestamp
+        && r.dateArrivee == r.dateArrivee.date()
+        && r.dateDepart == r.dateDepart.date()
+        && r.dateArrivee >= request.time.date()
+        && nuits >= 1
+        && nuits <= 7
+        && r.prixTotal == nuits * chambre.prix
+        && nuitValide(r, id, 0)
+        && nuitValide(r, id, 1)
+        && nuitValide(r, id, 2)
+        && nuitValide(r, id, 3)
+        && nuitValide(r, id, 4)
+        && nuitValide(r, id, 5)
+        && nuitValide(r, id, 6);
+    }
+
+    function nuitLiberee(r, i) {
+      let d = r.dateArrivee + duration.value(i, 'd');
+      let jour = dateId(d);
+
+      return d >= r.dateDepart ||
+        !existsAfter(
+        /databases/$(database)/documents/rooms/$(r.roomId)/nuits/$(jour)
+      );
+    }
+
+    function nuitsLiberees(r) {
+      return nuitLiberee(r, 0)
+        && nuitLiberee(r, 1)
+        && nuitLiberee(r, 2)
+        && nuitLiberee(r, 3)
+        && nuitLiberee(r, 4)
+        && nuitLiberee(r, 5)
+        && nuitLiberee(r, 6);
+    }
+    // Gestion des réservations
+    match /reservations/{reservationId} {
+
+      allow read: if request.auth != null
+        && resource.data.userId == request.auth.uid;
+
+      allow create: if request.auth != null
+        && reservationValide(
+        request.resource.data,
+        reservationId
+      );
+
+      allow update: if request.auth != null
+        && resource.data.userId == request.auth.uid
+        && resource.data.statut == 'confirmee'
+        && resource.data.dateArrivee > request.time.date()
+        && request.resource.data.statut == 'annulee'
+        && request.resource.data.diff(resource.data)
+        .affectedKeys().hasOnly(['statut'])
+        && nuitsLiberees(resource.data);
+
+      allow delete: if false;
+    }
+
+    // Vérifier que la nuit appartient au séjour
+    function appartientAuSejour(r, jour, i) {
+      let d = r.dateArrivee + duration.value(i, 'd');
+      return d < r.dateDepart && jour == dateId(d);
+    }
+
+    function blocageValide(roomId, jour, id) {
+      let r = getAfter(
+        /databases/$(database)/documents/reservations/$(id)
+      ).data;
+
+      return r.userId == request.auth.uid
+        && r.roomId == roomId
+        && r.statut == 'confirmee'
+        && (
+      appartientAuSejour(r, jour, 0)
+        || appartientAuSejour(r, jour, 1)
+        || appartientAuSejour(r, jour, 2)
+        || appartientAuSejour(r, jour, 3)
+        || appartientAuSejour(r, jour, 4)
+        || appartientAuSejour(r, jour, 5)
+        || appartientAuSejour(r, jour, 6)
+      );
+    }
+
+    function suppressionAutorisee(id, roomId) {
+      let r = getAfter(
+        /databases/$(database)/documents/reservations/$(id)
+      ).data;
+
+      return r.userId == request.auth.uid
+        && r.roomId == roomId
+        && r.statut == 'annulee';
+    }
+    // Gestion des nuits réservées
+    match /rooms/{roomId}/nuits/{jour} {
+
+      allow get: if request.auth != null;
+
+      allow create: if request.auth != null
+        && request.resource.data.keys()
+        .hasOnly(['reservationId'])
+        && request.resource.data.reservationId is string
+        && blocageValide(
+      roomId,
+      jour,
+      request.resource.data.reservationId
+      );
+
+      allow update: if false;
+
+      allow delete: if request.auth != null
+        && suppressionAutorisee(
+        resource.data.reservationId,
+      roomId
+      );
+    }
+  }
+}

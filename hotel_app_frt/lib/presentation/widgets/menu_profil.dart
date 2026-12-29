@@ -1,6 +1,8 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:go_router/go_router.dart';
-import '../../data/session.dart';
+import '../../data/services/auth_service.dart';
+
+import 'messages.dart';
 
 class MenuProfil extends StatelessWidget {
   const MenuProfil({super.key});
@@ -10,7 +12,7 @@ class MenuProfil extends StatelessWidget {
     return PopupMenuButton<String>(
       icon: const Icon(Icons.more_horiz), // ⋯ meatball
       tooltip: 'Menu',
-      onSelected: (choix) {
+      onSelected: (choix) async {
         switch (choix) {
           case 'profil':
             context.push('/profil');
@@ -19,11 +21,18 @@ class MenuProfil extends StatelessWidget {
             context.push('/mes-reservations');
             break;
           case 'deconnexion':
-            Session.deconnecter();
-            ScaffoldMessenger.of(context).showSnackBar(
-              const SnackBar(content: Text('Vous êtes déconnecté')),
-            );
-            context.go('/');
+            final router = GoRouter.of(context);
+            final messenger = ScaffoldMessenger.of(context);
+            try {
+              await AuthService().logout();
+              router.go('/');
+              messenger.clearSnackBars();
+              messenger.showSnackBar(
+                const SnackBar(content: Text('Vous êtes déconnecté')),
+              );
+            } catch (error) {
+              if (context.mounted) informer(context, messageErreur(error));
+            }
             break;
         }
       },
